@@ -19,7 +19,7 @@ import { sleep, withRateLimitRetry, isRateLimitError, BATCH_REQUEST_DELAY_MS } f
 import { downloadBlob } from '../../utils/download';
 const StudentsManagement = () => {
   // Die Ansicht wird in der Kopfzeile eingestellt und gilt für die ganze Anwendung.
-  const { ansichtBildungsgang } = useBildungsgangAnsicht();
+  const { ansichtBildungsgang, auswaehlbar, meine, laedt: bildungsgaengeLaden } = useBildungsgangAnsicht();
 
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -75,6 +75,16 @@ const StudentsManagement = () => {
     sus_ort: ''
   });
   const [creating, setCreating] = useState(false);
+  const [newStudentBildungsgang, setNewStudentBildungsgang] = useState('');
+
+  // Vorauswahl beim Öffnen: der Bildungsgang aus der Kopfzeile. Ist dort keiner gewählt,
+  // bleibt das Feld leer und muss bewusst gesetzt werden - es sei denn, man ist ohnehin
+  // nur für einen zuständig; den würde das Backend sonst genauso von selbst nehmen.
+  const openCreateDialog = () => {
+    const eigenerEinziger = meine.length === 1 ? meine[0].id : '';
+    setNewStudentBildungsgang(ansichtBildungsgang || eigenerEinziger);
+    setCreateDialogOpen(true);
+  };
 
   // iPad list dialog (click on "X iPad(s)" badge to see assigned iPads)
   const [ipadListDialogOpen, setIpadListDialogOpen] = useState(false);
@@ -249,10 +259,14 @@ const StudentsManagement = () => {
       toast.error('Vorname und Nachname sind Pflichtfelder');
       return;
     }
+    if (!newStudentBildungsgang) {
+      toast.error('Bitte einen Bildungsgang auswählen');
+      return;
+    }
 
     setCreating(true);
     try {
-      const response = await api.post('/students', newStudentData);
+      await api.post('/students', { ...newStudentData, bildungsgang_id: newStudentBildungsgang });
       toast.success('Lernende erfolgreich angelegt!');
       setCreateDialogOpen(false);
       setNewStudentData({
@@ -578,7 +592,7 @@ const StudentsManagement = () => {
               Lernende verwalten ({anzahl(filteredStudents.length, students.length)})
             </CardTitle>
             <div className="flex items-center gap-2">
-              <Button onClick={() => setCreateDialogOpen(true)} className="flex items-center gap-2">
+              <Button onClick={openCreateDialog} className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
                 Lernende anlegen
               </Button>
@@ -902,6 +916,34 @@ const StudentsManagement = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="sus_bildungsgang">Bildungsgang *</Label>
+              {!bildungsgaengeLaden && auswaehlbar.length === 0 ? (
+                <p className="text-sm text-red-700 bg-red-50 border-l-4 border-red-400 p-3 rounded">
+                  Sie sind derzeit für keinen Bildungsgang zuständig und können deshalb nichts anlegen.
+                  Bitte an die Administration wenden.
+                </p>
+              ) : (
+                <select
+                  id="sus_bildungsgang"
+                  value={newStudentBildungsgang}
+                  onChange={(e) => setNewStudentBildungsgang(e.target.value)}
+                  className="w-full p-2 border rounded-md"
+                >
+                  <option value="">— bitte wählen —</option>
+                  {auswaehlbar.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {!newStudentBildungsgang && auswaehlbar.length > 0 && (
+                <p className="text-xs text-amber-700">
+                  Die Auswahl des Bildungsgangs ist verpflichtend – erst dann lässt sich die Person anlegen.
+                </p>
+              )}
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="sus_vorn">Vorname *</Label>
@@ -965,7 +1007,7 @@ const StudentsManagement = () => {
             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleCreateStudent}
-              disabled={creating || !newStudentData.sus_vorn || !newStudentData.sus_nachn}
+              disabled={creating || !newStudentData.sus_vorn || !newStudentData.sus_nachn || !newStudentBildungsgang}
             >
               {creating ? 'Erstelle...' : 'Anlegen'}
             </AlertDialogAction>

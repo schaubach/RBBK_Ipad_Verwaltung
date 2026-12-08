@@ -59,6 +59,8 @@ test.describe.serial('Kernablauf', () => {
     await page.getByRole('button', { name: 'Lernende anlegen' }).click();
 
     const dialog = page.getByRole('alertdialog', { name: 'Lernende anlegen' });
+    // Der Admin betreut im Test genau einen Bildungsgang - der ist vorausgewählt.
+    await expect(dialog.locator('#sus_bildungsgang')).not.toHaveValue('');
     await dialog.locator('#sus_vorn').fill(SCHUELER.vorname);
     await dialog.locator('#sus_nachn').fill(SCHUELER.nachname);
     await dialog.locator('#sus_kl').fill(SCHUELER.klasse);
