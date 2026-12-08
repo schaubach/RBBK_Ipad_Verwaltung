@@ -6,9 +6,12 @@ import { Badge } from '../ui/badge';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { toast } from 'sonner';
+import { useBildungsgangAnsicht } from '../../hooks/BildungsgangAnsicht';
 import { User, FileText, Download, X, Tablet, Pencil, Save, XCircle, ShieldOff } from 'lucide-react';
 
 const StudentDetailViewer = ({ studentId, onClose, onUpdate }) => {
+  // Admins kennen alle Bildungsgänge, Lehrkräfte ihre eigenen - mehr Lernende sieht man nicht.
+  const { auswaehlbar } = useBildungsgangAnsicht();
   const [studentData, setStudentData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
@@ -214,6 +217,10 @@ const StudentDetailViewer = ({ studentId, onClose, onUpdate }) => {
                   <div><strong>Nachname:</strong> {student.sus_nachn || 'N/A'}</div>
                   <div><strong>Schulname:</strong> {student.sname || 'N/A'}</div>
                   <div><strong>Klasse:</strong> {student.sus_kl || 'N/A'}</div>
+                  <div data-testid="student-bildungsgang">
+                    <strong>Bildungsgang:</strong>{' '}
+                    {auswaehlbar.find((b) => b.id === student.bildungsgang_id)?.name || 'N/A'}
+                  </div>
                   <div><strong>Geburtsdatum:</strong> {student.sus_geb || 'N/A'}</div>
                   <div><strong>Adresse:</strong> {student.sus_str_hnr || 'N/A'}</div>
                   <div><strong>PLZ:</strong> {student.sus_plz || 'N/A'}</div>

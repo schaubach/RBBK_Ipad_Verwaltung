@@ -9,6 +9,7 @@ const {
   neuesIPad,
   zuordnen,
   api,
+  BILDUNGSGANG,
 } = require('./helpers');
 
 let fehler;
@@ -41,6 +42,7 @@ test('Detailansicht zeigt Daten, Zuordnung und Historie', async ({ page, request
     has: page.getByRole('heading', { name: `Lernende: ${s.sus_vorn} ${s.sus_nachn}` }),
   });
   await expect(ansicht.getByText('Persönliche Daten')).toBeVisible();
+  await expect(ansicht.getByTestId('student-bildungsgang')).toContainText(BILDUNGSGANG);
   await expect(ansicht.getByText(`iPad ITNr: ${ipad.itnr}`)).toBeVisible();
   await expect(ansicht.getByText(/Zuordnungshistorie \(1\)/)).toBeVisible();
   await ansicht.getByRole('button', { name: 'Schließen', exact: true }).click();

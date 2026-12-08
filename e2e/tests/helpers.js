@@ -9,7 +9,7 @@ const ADMIN = { username: 'admin', password: 'admin123' };
 
 // Ein Bildungsgang für alle Abläufe. Der Admin ist für genau diesen einen zuständig - dann
 // setzt das Backend ihn beim Anlegen von selbst ein (core/security.py, resolve_bildungsgang),
-// und das Schülerformular, das gar keine Auswahl hat, funktioniert. Kein Test darf den Admin
+// und das Schülerformular wählt ihn vor, auch ohne Ansicht in der Kopfzeile. Kein Test darf den Admin
 // für einen ZWEITEN Bildungsgang zuständig machen.
 const BILDUNGSGANG = 'E2E Bildungsgang';
 

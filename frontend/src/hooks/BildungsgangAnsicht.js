@@ -15,6 +15,7 @@ const AnsichtContext = createContext({
   ansichtBildungsgang: '',
   setAnsichtBildungsgang: () => {},
   auswaehlbar: [],
+  meine: [],
   laedt: true,
   isAdmin: false,
 });
@@ -54,8 +55,8 @@ export function BildungsgangAnsichtProvider({ username, isAdmin = false, childre
   }, [laedt, auswaehlbar, ansichtBildungsgang]);
 
   const wert = useMemo(
-    () => ({ ansichtBildungsgang, setAnsichtBildungsgang, auswaehlbar, laedt, isAdmin }),
-    [ansichtBildungsgang, auswaehlbar, laedt, isAdmin]
+    () => ({ ansichtBildungsgang, setAnsichtBildungsgang, auswaehlbar, meine, laedt, isAdmin }),
+    [ansichtBildungsgang, auswaehlbar, meine, laedt, isAdmin]
   );
 
   return <AnsichtContext.Provider value={wert}>{children}</AnsichtContext.Provider>;
